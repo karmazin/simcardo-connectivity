@@ -14,6 +14,13 @@ const plan = {
   product_url:'https://simcardo.com/cs/esim/global/europe/15-days/5gb?sku=SKU-01&currency=EUR'
 };
 
+test('filter on allowance, hotspot and dates before limiting the itinerary', () => {
+  const itinerary = publicQuote({status:'matched',plans:[{...plan,hotspot:true,data_gb:1},plan,
+    {...plan,hotspot:true,validity_days:1},{...plan,hotspot:true}]},{...args,hotspot_required:true});
+  assert.equal(itinerary.plans.length,1);
+  assert.equal(itinerary.plans[0].dataGb,5);
+  assert.equal(new URL(itinerary.plans[0].url).searchParams.get('utm_content'),'trek_itinerary');
+});
 test('trip defaults omit all non-quote fields', () => {
   assert.deepEqual(defaults({id:3,title:'My trip',email:'unused',start_date:input.startDate,
     end_date:input.endDate,currency:'EUR'}),{startDate:input.startDate,endDate:input.endDate,currency:'EUR'});

@@ -76,11 +76,11 @@ function publicQuote(body, args) {
   if (body.status !== 'matched') return {status:body.status, plans:[]};
   const days = (Date.parse(args.end_date) - Date.parse(args.start_date)) / 86400000 + 1;
   const countries = [args.destination, ...(args.additional_destinations || [])];
-  const plans = (Array.isArray(body.plans) ? body.plans : []).slice(0,3).flatMap((p) => {
+  const plans = (Array.isArray(body.plans) ? body.plans : []).flatMap((p) => {
     if (!Number.isInteger(p?.validity_days) || p.validity_days < days || p.currency !== args.currency
       || typeof p.total_price !== 'number' || !(p.total_price > 0) || !Number.isFinite(p.total_price)
       || typeof p.formatted_price !== 'string' || typeof p.activation_label !== 'string'
-      || (!p.unlimited && !(p.data_gb > 0))
+      || (p.unlimited !== true && (!Number.isFinite(p.data_gb) || p.data_gb <= 0 || p.data_gb < (args.data_gb || 0)))
       || (args.hotspot_required && p.hotspot !== true)
       || !Array.isArray(p.coverage?.country_codes)
       || !countries.every(code => p.coverage.country_codes.includes(code))) return [];
@@ -92,7 +92,7 @@ function publicQuote(body, args) {
       unlimited:p.unlimited === true, hotspot:p.hotspot === true ? true : p.hotspot === false ? false : null,
       activation:p.activation_label.slice(0,450), url}];
   });
-  return {status:plans.length ? 'matched' : 'needs_verification', plans};
+  return {status:plans.length ? 'matched' : 'needs_verification', plans:plans.slice(0,3)};
 }
 
 // Keep network access inside TREK's standard per-host egress guard. This
@@ -139,7 +139,7 @@ async function requestQuote(args, transport = httpsTransport) {
     return rpc.result;
   }
   const init = await post({id:1, method:'initialize', params:{
-    protocolVersion, capabilities:{}, clientInfo:{name:'simcardo-trek-connectivity', version:'0.1.0'}
+    protocolVersion, capabilities:{}, clientInfo:{name:'simcardo-trek-connectivity', version:'0.1.1'}
   }});
   if (init?.serverInfo?.name !== 'com.simcardo/travel-esim' || init.protocolVersion !== protocolVersion)
     throw new Error('Could not connect to the Simcardo quote service.');

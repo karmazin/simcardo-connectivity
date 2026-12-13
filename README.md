@@ -14,7 +14,7 @@ An optional **trip tab** for self-hosted TREK. It prefills the itinerary dates, 
 
 ## Setup
 
-1. Use a compatible self-hosted TREK version (5.1.4 through 5.1.x) with its plugin runtime enabled.
+1. Use self-hosted TREK 5.1.4 through 5.1.x or 5.3.0 with its plugin runtime enabled. Version 0.1.1 is a candidate for host testing; the manifest does not opt into untested future versions.
 2. Download `plugin.zip` from [Releases](https://github.com/karmazin/simcardo-connectivity/releases). Under **Admin → Plugins**, upload the ZIP and activate it after reviewing the two grants. Sideloading shows an unverified-source notice in TREK; use the official registry once available if you prefer its checks.
 3. Open a trip and select **Travel eSIM by Simcardo**. Review dates and currencies, enter country codes, and press **Check Simcardo plans**.
 
