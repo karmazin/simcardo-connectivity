@@ -6,6 +6,7 @@ An optional **trip tab** for self-hosted TREK. It prefills the itinerary dates, 
 
 - Calls the public [Simcardo travel eSIM MCP](https://simcardo.com/en/travel-esim-mcp). No Simcardo key is required.
 - Returns up to three current offers for **one eSIM covering all selected countries**. A shorter or unverified offer is not substituted.
+- Clears the previous offers when you edit the trip requirements. Check plans again to get a quote for the new selection.
 - Opens the exact SKU on Simcardo. No purchase or reservation is made in TREK. This plugin offers products from one provider, not a market-wide comparison.
 
 ## Screenshots
@@ -14,8 +15,8 @@ An optional **trip tab** for self-hosted TREK. It prefills the itinerary dates, 
 
 ## Setup
 
-1. Use self-hosted TREK 5.1.4 through 5.1.x or 5.3.0 with its plugin runtime enabled. Version 0.1.1 is a candidate for host testing; the manifest does not opt into untested future versions.
-2. Download `plugin.zip` from [Releases](https://github.com/karmazin/simcardo-connectivity/releases). Under **Admin → Plugins**, upload the ZIP and activate it after reviewing the two grants. Sideloading shows an unverified-source notice in TREK; use the official registry once available if you prefer its checks.
+1. Enable the plugin runtime on self-hosted TREK. Plugin **0.1.2** declares `>=5.1.4 <5.2.0 || 5.3.0 || 5.3.1`: 5.1.4 through the end of 5.1.x, plus 5.3.0 and 5.3.1. It does not declare support for 5.2.x, 5.3.2 or later.
+2. When the 0.1.2 artifact is available, download its `plugin.zip` from [Releases](https://github.com/karmazin/simcardo-connectivity/releases). Under **Admin → Plugins**, upload the ZIP and activate it after reviewing the two grants. Sideloading shows an unverified-source notice in TREK; use the official registry once available if you prefer its checks.
 3. Open a trip and select **Travel eSIM by Simcardo**. Review dates and currencies, enter country codes, and press **Check Simcardo plans**.
 
 ## Permissions and data
@@ -29,6 +30,6 @@ The quote sends selected countries, dates, locale, currency, data needs and hots
 
 ## Development
 
-`npm ci`, `npm test`, `npm run validate`, then `npm run pack`. The SDK is injected by TREK at runtime; the package vendors no dependencies.
+From the plugin source directory, install locked development dependencies with `npm ci --ignore-scripts`, then run `npm test` and `npm run validate`. The quote regression tests use fake responses and make no network requests. After review, a maintainer can run `npm run pack` to create `plugin.zip` for a separate TREK host smoke test. The SDK is injected by TREK at runtime; the package vendors no dependencies.
 
 An independent third-party plugin maintained by Simcardo, not a partnership or endorsement by TREK. MIT licensed.

@@ -3,7 +3,7 @@
 const https = require('node:https');
 const origin = 'https://simcardo.com';
 const endpoint = origin + '/mcp-travel-esim';
-const currencies = new Set('EUR USD GBP CZK JPY CHF CAD AUD PLN SEK DKK NOK'.split(' '));
+const currencies = new Set('EUR USD GBP CZK PLN CHF SEK DKK NOK CAD AUD NZD JPY CNY KRW INR SGD HKD AED SAR MXN BRL THB MYR PHP IDR VND'.split(' '));
 const languages = new Set('ar cs da de el en es-419 es-ES fi fr he hi id it ja ko nb nl pl pt-BR pt-PT ru sk sv-SE th tr vi zh-CN zh-TW bg bn bs ca et fa fil gl hr hu lt lv mk ms mt ro sq sr-CS sw ta uk ur-PK'.split(' '));
 
 function date(value) {
@@ -59,11 +59,12 @@ function quoteInput(input) {
   return args;
 }
 
-function trackedLink(value, sku) {
+function trackedLink(value, sku, currency) {
   const u = new URL(value);
   if (u.origin !== origin || u.username || u.password || u.hash
     || !/^\/[a-z][a-z0-9-]*\/esim\//i.test(u.pathname)
-    || !sku || u.searchParams.getAll('sku').length !== 1 || u.searchParams.get('sku') !== sku) return null;
+    || !sku || u.searchParams.getAll('sku').length !== 1 || u.searchParams.get('sku') !== sku
+    || u.searchParams.getAll('currency').length !== 1 || u.searchParams.get('currency') !== currency) return null;
   u.searchParams.set('utm_source','mcp_registry');
   u.searchParams.set('utm_medium','mcp');
   u.searchParams.set('utm_campaign','travel_esim');
@@ -85,7 +86,7 @@ function publicQuote(body, args) {
       || !Array.isArray(p.coverage?.country_codes)
       || !countries.every(code => p.coverage.country_codes.includes(code))) return [];
     let url;
-    try { url = trackedLink(p.product_url,p.sku); } catch { return []; }
+    try { url = trackedLink(p.product_url,p.sku,p.currency); } catch { return []; }
     if (!url) return [];
     return [{sku:p.sku, name:String(p.market_name || '').slice(0,100),
       price:p.formatted_price.slice(0,50), days:p.validity_days, dataGb:p.data_gb,
@@ -139,7 +140,7 @@ async function requestQuote(args, transport = httpsTransport) {
     return rpc.result;
   }
   const init = await post({id:1, method:'initialize', params:{
-    protocolVersion, capabilities:{}, clientInfo:{name:'simcardo-trek-connectivity', version:'0.1.1'}
+    protocolVersion, capabilities:{}, clientInfo:{name:'simcardo-trek-connectivity', version:'0.1.2'}
   }});
   if (init?.serverInfo?.name !== 'com.simcardo/travel-esim' || init.protocolVersion !== protocolVersion)
     throw new Error('Could not connect to the Simcardo quote service.');
